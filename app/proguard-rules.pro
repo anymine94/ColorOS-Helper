@@ -1,0 +1,1 @@
+-keep class com.zhang.coloroshelper.xposed.ModuleEntry { *; }

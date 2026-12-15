@@ -1,0 +1,24 @@
+# Gradle / Kotlin / Build outputs
+.gradle/
+.kotlin/
+build/
+app/build/
+*.apk
+*.ap_
+*.aab
+*.zip
+
+# Local / IDE
+local.properties
+.idea/
+*.iml
+.cxx/
+captures/
+
+# Keystores
+*.jks
+*.keystore
+
+# OS
+.DS_Store
+Thumbs.db
