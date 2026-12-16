@@ -143,6 +143,7 @@
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginBottom="14dp"
             app:cardCornerRadius="14dp">
 
             <LinearLayout
@@ -172,6 +173,13 @@
                     android:layout_marginTop="10dp"
                     android:text="进入快捷助手完整设置" />
 
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/swCircleLauncherIcon"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="在桌面 / 侧边栏显示独立「圈定即搜」图标" />
+
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -198,6 +206,40 @@
                         android:layout_weight="1"
                         android:text="添加圈搜磁贴" />
                 </LinearLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:cardCornerRadius="14dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="4. APKS / 分包安装器"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="支持 .apks / .xapk / .apkm / .apk 安装；既可在文件管理/微信中通过「打开方式」直接选本应用安装，也可手动选择文件安装。"
+                    android:textSize="12sp" />
+
+                <Button
+                    android:id="@+id/btnOpenApksInstaller"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:text="打开 APKS 安装器（自选文件）" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 

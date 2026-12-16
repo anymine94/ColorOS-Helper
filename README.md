@@ -19,11 +19,18 @@
 ### 3. 独立 Google 圈定即搜与快捷助手
 - **独立圈搜引擎**：基于 Android `IVoiceInteractionManagerService.showSessionFromSession` 触发 Google 圈定即搜（无需安装 MiCTS，不依赖 Google 机型伪装或 Flag 修改）。
 - **状态栏快捷磁贴（`CircleTile`）**：点击自动收起通知栏并触发圈定即搜，支持一键请求添加到快捷设置面板。
-- **智能侧边栏入口（`CircleActivity`）**：可在 ColorOS 原生智能侧边栏添加「圈定即搜」图标，直接触发而不打开设置页。
+- **智能侧边栏入口（`CircleActivity` / `CircleLauncherAlias`）**：抽屉默认仅保留「ColorOS 助手」单图标，可在主界面开关随时启用/隐藏独立的「圈定即搜」桌面与侧边栏入口，点击直接触发而不打开设置页。
 - **ColorOS 14 电源键双击适配**（作用域：`system` / 系统框架）：
   - 针对 ColorOS 14 `SinglePowerKeyMonitor$OplusPowerKeyRule` 进行精确适配，默认关闭且仅在亮屏解锁状态生效，完整保留单击息屏/亮屏、长按电源键、SOS 5 连按、电源+音量键组合与息屏双击音量下键启动相机。
   - 支持 16 种可自定义动作：Google 圈定即搜、Google 助理、截屏、手电筒、相机、微信/支付宝扫一扫及付款码、任意已安装应用（带图标选择器）、自定义包名/Activity、自定义 Intent 与 Tasker 任务等。
   - 完整中文设置界面（支持浅色/深色主题跟随系统、JSON 配置导入导出与恢复默认、诊断信息面板）。
+
+### 4. APKS / 分包安装器
+- **支持格式**：`.apks`、`.xapk`、`.apkm` 与单/多分包 `.apk`。
+- **双入口安装**：
+  - 在文件管理、微信、浏览器中通过「打开方式」或「分享」直接选择 **APKS 安装器**。
+  - 进入「ColorOS 助手」主界面点击 **打开 APKS 安装器（自选文件）** 手动多选文件安装。
+- **安装方式**：自动解压并展示应用名、包名、版本及各分包大小（支持逐个勾选/取消），支持标准 `PackageInstaller` 多分包会话安装与可选 Root 静默安装（`pm install-create` / `install-write` / `install-commit`）。
 
 ## 模块作用域（静态声明）
 

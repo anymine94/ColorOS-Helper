@@ -1,5 +1,12 @@
 # 更新日志 (Changelog)
 
+## v1.3.0 (2026-12-16)
+- **新增 APKS / 分包安装器**：
+  - 支持 `.apks` / `.xapk` / `.apkm` / `.apk` 解析与分包勾选安装，注册系统「打开方式」（`VIEW`）与「分享」（`SEND`）入口，并在主界面提供自选文件入口。
+  - 支持标准 `PackageInstaller` 多分包会话安装及可选 Root 静默安装。
+- **优化应用抽屉图标**：
+  - 抽屉默认仅保留「ColorOS 助手」单图标，通过 `CircleLauncherAlias` 提供主界面开关，可随时启用或隐藏独立的「圈定即搜」桌面/侧边栏图标。
+
 ## v1.2.0 (2026-12-16)
 - **新增 / 合并 ColorOS 快捷助手**：
   - 独立 Google 圈定即搜引擎（`IVoiceInteractionManagerService.showSessionFromSession`，无需依赖 MiCTS）。

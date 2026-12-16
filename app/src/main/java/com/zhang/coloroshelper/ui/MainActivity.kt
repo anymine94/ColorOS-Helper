@@ -3,6 +3,7 @@ package com.zhang.coloroshelper.ui
 import android.app.StatusBarManager
 import android.content.ComponentName
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.graphics.drawable.Icon
 import android.os.Build
 import android.os.Bundle
@@ -14,6 +15,7 @@ import com.google.android.material.materialswitch.MaterialSwitch
 import com.zhang.coloroshelper.R
 import com.zhang.coloroshelper.clock.HolidayDbHelper
 import com.zhang.coloroshelper.config.Prefs
+import com.zhang.coloroshelper.installer.ApksInstallerActivity
 import com.zhang.coloroshelper.quick.CircleTile
 import com.zhang.coloroshelper.quick.CircleTriggerEngine
 import com.zhang.coloroshelper.quick.QuickPrefs
@@ -49,6 +51,8 @@ class MainActivity : AppCompatActivity() {
         val btnOpenQuickAssistant = findViewById<Button>(R.id.btnOpenQuickAssistant)
         val btnTestCircleSearch = findViewById<Button>(R.id.btnTestCircleSearch)
         val btnAddCircleTile = findViewById<Button>(R.id.btnAddCircleTile)
+        val btnOpenApksInstaller = findViewById<Button>(R.id.btnOpenApksInstaller)
+        val swCircleLauncherIcon = findViewById<MaterialSwitch>(R.id.swCircleLauncherIcon)
 
         tvHolidayDbStatus = findViewById(R.id.tvHolidayDbStatus)
         btnSyncHolidays = findViewById(R.id.btnSyncHolidays)
@@ -91,6 +95,27 @@ class MainActivity : AppCompatActivity() {
             Toast.makeText(this, "圈搜结果 [${res.mode}]: ${res.detail}", Toast.LENGTH_SHORT).show()
         }
         btnAddCircleTile.setOnClickListener { addCircleTile() }
+        btnOpenApksInstaller.setOnClickListener {
+            startActivity(Intent(this, ApksInstallerActivity::class.java))
+        }
+
+        val circleAlias = ComponentName(this, "com.zhang.coloroshelper.quick.CircleLauncherAlias")
+        swCircleLauncherIcon.isChecked =
+            packageManager.getComponentEnabledSetting(circleAlias) ==
+                PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+        swCircleLauncherIcon.setOnCheckedChangeListener { _, checked ->
+            packageManager.setComponentEnabledSetting(
+                circleAlias,
+                if (checked) PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+                else PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+                PackageManager.DONT_KILL_APP
+            )
+            Toast.makeText(
+                this,
+                if (checked) "已恢复独立「圈定即搜」桌面/侧边栏图标" else "已隐藏独立「圈定即搜」图标，仅保留 ColorOS 助手",
+                Toast.LENGTH_SHORT
+            ).show()
+        }
 
         registerXposedService()
         refreshHolidayDbStatus()
