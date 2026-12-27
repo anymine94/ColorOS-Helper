@@ -139,6 +139,17 @@
             </intent-filter>
         </service>
 
+        <service
+            android:name=".display.ScreenSwitchTile"
+            android:exported="true"
+            android:label="内外屏切换"
+            android:icon="@drawable/ic_screen_switch"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
         <receiver
             android:name=".quick.PowerActionReceiver"
             android:exported="false">

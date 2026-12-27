@@ -361,21 +361,45 @@ class ModernModuleEntry : XposedModule() {
             }
         }
 
-        // 3. Oplus Clock CN checks
+        // 3. Oplus Clock CN checks + defeat ART AOT inlining of f7.w.m
         runCatching {
             val cls = Class.forName("l8.b", false, cl)
             hookSafe(cls.getDeclaredMethod("b", ContentResolver::class.java, String::class.java)) { chain ->
                 if (chain.getArg(1) == "com.oplus.alarmclock.inner_sales_version") true else chain.proceed()
             }
+            log(Log.INFO, TAG, "Hooked l8.b.b")
+        }.onFailure {
+            log(Log.WARN, TAG, "Hook l8.b.b failed: ${it.message}")
         }
         runCatching {
             val cls = Class.forName("f7.f", false, cl)
             hookSafe(cls.getDeclaredMethod("g", Context::class.java)) { false }
+            log(Log.INFO, TAG, "Hooked f7.f.g")
+        }.onFailure {
+            log(Log.WARN, TAG, "Hook f7.f.g failed: ${it.message}")
         }
         runCatching {
             val cls = Class.forName("f7.w", false, cl)
+            forceClockRegionCache(cls)
             hookSafe(cls.getDeclaredMethod("m", Context::class.java)) { false }
             hookSafe(cls.getDeclaredMethod("d")) { "CN" }
+            log(Log.INFO, TAG, "Hooked f7.w.m & f7.w.d")
+        }.onFailure {
+            log(Log.WARN, TAG, "Hook f7.w failed: ${it.message}")
+        }
+        runCatching {
+            val q2Cls = Class.forName("t5.q2", false, cl)
+            val s0Cls = Class.forName("t5.s0", false, cl)
+            val mV = q2Cls.getDeclaredMethod("V", s0Cls, java.util.Calendar::class.java, String::class.java)
+            deoptimize(mV)
+            log(Log.INFO, TAG, "Deoptimized t5.q2.V")
+            runCatching {
+                val mU = q2Cls.getDeclaredMethod("U", s0Cls, String::class.java)
+                deoptimize(mU)
+                log(Log.INFO, TAG, "Deoptimized t5.q2.U")
+            }
+        }.onFailure {
+            log(Log.WARN, TAG, "Deoptimize t5.q2.V failed: ${it.message}")
         }
 
         // 4. Main-process-only Application.onCreate -> bridge + auto-sync
@@ -386,12 +410,25 @@ class ModernModuleEntry : XposedModule() {
                     val res = chain.proceed()
                     val app = chain.thisObject as? Application
                     if (app != null && app.packageName == CLOCK_PKG) {
+                        runCatching {
+                            forceClockRegionCache(Class.forName("f7.w", false, cl))
+                        }
                         ClockHolidayHook.setupBridgeAndAutoPopulate(app)
                     }
                     res
                 }
                 log(Log.INFO, TAG, "Hooked Clock main Application.onCreate")
             }
+        }
+    }
+
+    private fun forceClockRegionCache(wCls: Class<*>) {
+        runCatching {
+            wCls.getDeclaredField("b").apply { isAccessible = true }.setBoolean(null, true)
+            wCls.getDeclaredField("c").apply { isAccessible = true }.setBoolean(null, false)
+            log(Log.INFO, TAG, "Forced f7.w.b=true, f7.w.c=false")
+        }.onFailure {
+            log(Log.WARN, TAG, "Force f7.w cache failed: ${it.message}")
         }
     }
 

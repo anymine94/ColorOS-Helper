@@ -32,6 +32,13 @@
   - 进入「ColorOS 助手」主界面点击 **打开 APKS 安装器（自选文件）** 手动多选文件安装。
 - **安装方式**：自动解压并展示应用名、包名、版本及各分包大小（支持逐个勾选/取消），支持标准 `PackageInstaller` 多分包会话安装与可选 Root 静默安装（`pm install-create` / `install-write` / `install-commit`）。
 
+### 5. 折叠屏内外屏显示一键切换
+- 基于 OPPO Find N3 的 `DeviceStateManager` 实现（需 Root 权限）：
+  - **锁定外屏（`TENT` / `CLOSED`）**：展开状态下也仅使用外屏显示并熄灭内屏。
+  - **锁定内屏（`OPENED`）**：强制使用内屏显示。
+  - **恢复自动（`reset`）**：恢复系统默认折叠屏切换逻辑。
+- 提供主界面卡片按钮、状态栏快捷磁贴（`ScreenSwitchTile`）及快捷助手电源键双击动作（`screen_switch`）三种触发入口。
+
 ## 模块作用域（静态声明）
 
 模块在 `META-INF/xposed/module.prop` 中启用了 `staticScope=true`，仅需以下 3 个作用域（无需勾选 `android`）：

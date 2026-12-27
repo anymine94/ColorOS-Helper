@@ -44,7 +44,7 @@ public final class QuickSettingsActivity extends AppCompatActivity {
         "circle", "assist", "screenshot", "flashlight", "camera",
         "wechat_scan", "wechat_pay", "wechat_qr",
         "alipay_scan", "alipay_pay",
-        "app", "shortcut", "component", "custom_intent", "tasker", "link", "none"
+        "app", "shortcut", "component", "custom_intent", "tasker", "link", "screen_switch", "none"
     };
     private static final String[] LABELS = {
         "Google 圈定即搜（独立 VIS 引擎，默认）",
@@ -63,6 +63,7 @@ public final class QuickSettingsActivity extends AppCompatActivity {
         "自定义 Intent（Action/Data/Extras）",
         "Tasker 公开任务入口",
         "HTTPS 链接",
+        "一键切换内外屏（展开用外屏）",
         "恢复系统默认行为（无动作）"
     };
 

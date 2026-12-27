@@ -1,5 +1,14 @@
 # 更新日志 (Changelog)
 
+## v1.4.0 (2026-12-27)
+- **修复国内版时钟法定工作日闹钟在周末误响的问题**：
+  - 定位根因为 Android 14 ART AOT 将 `f7.w.m(Context)` 内联进排期方法 `t5.q2.V`，导致方法 Hook 被绕过。
+  - 新增静态缓存字段强制覆写（`f7.w.b=true`、`f7.w.c=false`），并在 Modern Xposed API 下对 `t5.q2.V` / `t5.q2.U` 执行 `deoptimize`，彻底修复排期过滤。
+  - 补充 `l8.b.b`、`f7.f.g`、`f7.w.m/d` 的 Hook 状态日志。
+- **新增折叠屏内外屏显示一键切换**：
+  - 基于 Find N3 `DeviceStateManager` 支持一键切换「强制外屏（展开也用外屏）/ 恢复自动」、锁定外屏、锁定内屏。
+  - 新增状态栏快捷磁贴 `ScreenSwitchTile` 与快捷助手电源键双击动作 `screen_switch`。
+
 ## v1.3.0 (2026-12-16)
 - **新增 APKS / 分包安装器**：
   - 支持 `.apks` / `.xapk` / `.apkm` / `.apk` 解析与分包勾选安装，注册系统「打开方式」（`VIEW`）与「分享」（`SEND`）入口，并在主界面提供自选文件入口。

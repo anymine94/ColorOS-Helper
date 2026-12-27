@@ -15,6 +15,8 @@ import com.google.android.material.materialswitch.MaterialSwitch
 import com.zhang.coloroshelper.R
 import com.zhang.coloroshelper.clock.HolidayDbHelper
 import com.zhang.coloroshelper.config.Prefs
+import com.zhang.coloroshelper.display.ScreenSwitchHelper
+import com.zhang.coloroshelper.display.ScreenSwitchTile
 import com.zhang.coloroshelper.installer.ApksInstallerActivity
 import com.zhang.coloroshelper.quick.CircleTile
 import com.zhang.coloroshelper.quick.CircleTriggerEngine
@@ -30,6 +32,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var tvHolidayDbStatus: TextView
     private lateinit var btnSyncHolidays: Button
     private lateinit var tvCveLogStatus: TextView
+    private lateinit var tvScreenSwitchStatus: TextView
 
     @Volatile
     private var xposedService: XposedService? = null
@@ -57,6 +60,13 @@ class MainActivity : AppCompatActivity() {
         tvHolidayDbStatus = findViewById(R.id.tvHolidayDbStatus)
         btnSyncHolidays = findViewById(R.id.btnSyncHolidays)
         tvCveLogStatus = findViewById(R.id.tvCveLogStatus)
+        tvScreenSwitchStatus = findViewById(R.id.tvScreenSwitchStatus)
+
+        val btnToggleOuterScreen = findViewById<Button>(R.id.btnToggleOuterScreen)
+        val btnForceOuter = findViewById<Button>(R.id.btnForceOuter)
+        val btnForceInner = findViewById<Button>(R.id.btnForceInner)
+        val btnResetScreenAuto = findViewById<Button>(R.id.btnResetScreenAuto)
+        val btnAddScreenSwitchTile = findViewById<Button>(R.id.btnAddScreenSwitchTile)
 
         val prefs = Prefs.getAppPrefs(this)
         swClockHoliday.isChecked = prefs.getBoolean(Prefs.KEY_CLOCK_HOLIDAY, true)
@@ -120,6 +130,58 @@ class MainActivity : AppCompatActivity() {
         registerXposedService()
         refreshHolidayDbStatus()
         refreshCveLog()
+        refreshScreenState()
+
+        btnToggleOuterScreen.setOnClickListener { runScreenSwitch { ScreenSwitchHelper.toggleOuterScreen() } }
+        btnForceOuter.setOnClickListener { runScreenSwitch { ScreenSwitchHelper.forceOuterScreen() } }
+        btnForceInner.setOnClickListener { runScreenSwitch { ScreenSwitchHelper.forceInnerScreen() } }
+        btnResetScreenAuto.setOnClickListener { runScreenSwitch { ScreenSwitchHelper.resetAuto() } }
+        btnAddScreenSwitchTile.setOnClickListener { addScreenSwitchTile() }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        refreshScreenState()
+    }
+
+    private fun refreshScreenState() {
+        thread {
+            val state = ScreenSwitchHelper.queryState()
+            runOnUiThread {
+                tvScreenSwitchStatus.text = state.summary
+            }
+        }
+    }
+
+    private fun runScreenSwitch(action: () -> Pair<Boolean, String>) {
+        thread {
+            val (_, msg) = action()
+            val state = ScreenSwitchHelper.queryState()
+            runOnUiThread {
+                tvScreenSwitchStatus.text = state.summary
+                Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    private fun addScreenSwitchTile() {
+        if (Build.VERSION.SDK_INT >= 33) {
+            val s = getSystemService(StatusBarManager::class.java)
+            if (s != null) {
+                runCatching {
+                    s.requestAddTileService(
+                        ComponentName(this, ScreenSwitchTile::class.java),
+                        "内外屏切换",
+                        Icon.createWithResource(this, R.drawable.ic_screen_switch),
+                        mainExecutor
+                    ) { r ->
+                        Toast.makeText(this, "磁贴添加结果代码: $r", Toast.LENGTH_SHORT).show()
+                    }
+                    return
+                }
+            }
+        }
+        Toast.makeText(this, "请下拉状态栏，在编辑磁贴中手动添加「内外屏切换」", Toast.LENGTH_LONG).show()
     }
 
     private fun registerXposedService() {

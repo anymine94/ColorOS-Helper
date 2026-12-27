@@ -6,10 +6,13 @@ import android.content.Intent;
 import android.hardware.camera2.CameraCharacteristics;
 import android.hardware.camera2.CameraManager;
 import android.net.Uri;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.PowerManager;
 import android.provider.MediaStore;
 import android.util.Log;
 import android.widget.Toast;
+import com.zhang.coloroshelper.display.ScreenSwitchHelper;
 
 public final class ActionDispatcher {
     static final String TAG = "CQAssistant";
@@ -99,6 +102,16 @@ public final class ActionDispatcher {
                     return fail(c, "仅支持 HTTPS 链接");
                 }
                 return start(c, new Intent(Intent.ACTION_VIEW, u));
+            }
+            case "screen_switch": {
+                final Context appCtx = c.getApplicationContext();
+                new Thread(() -> {
+                    kotlin.Pair<Boolean, String> res = ScreenSwitchHelper.INSTANCE.toggleOuterScreen();
+                    new Handler(Looper.getMainLooper()).post(() ->
+                        Toast.makeText(appCtx, res.getSecond(), Toast.LENGTH_SHORT).show()
+                    );
+                }).start();
+                return true;
             }
             case "none":
                 return true;

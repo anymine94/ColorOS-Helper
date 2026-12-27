@@ -112,6 +112,14 @@ object ClockHolidayHook {
         hookClockMethod(cl, "f7.f", "g", Context::class.java, XC_MethodReplacement.returnConstant(false))
         hookClockMethod(cl, "f7.w", "m", Context::class.java, XC_MethodReplacement.returnConstant(false))
         hookClockMethod(cl, "f7.w", "d", XC_MethodReplacement.returnConstant("CN"))
+        runCatching {
+            val wCls = XposedHelpers.findClass("f7.w", cl)
+            XposedHelpers.setStaticBooleanField(wCls, "b", true)
+            XposedHelpers.setStaticBooleanField(wCls, "c", false)
+            XposedBridge.log("$TAG: forced f7.w.b=true, f7.w.c=false")
+        }.onFailure {
+            XposedBridge.log("$TAG: force f7.w cache failed: ${it.message}")
+        }
 
         // 5. Hook Application.onCreate ONLY in main process to register sync bridge & auto-sync
         if (isMainProcess) {
